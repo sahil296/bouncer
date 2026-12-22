@@ -1,0 +1,27 @@
+<%- include('../partials/head', { title: 'Event Explorer' }) %>
+<h1>Event Explorer</h1>
+<form method="get" class="filters">
+  <input name="email" placeholder="Email" value="<%= query.email || '' %>">
+  <input name="ip" placeholder="IP" value="<%= query.ip || '' %>">
+  <select name="decision">
+    <option value="">Any decision</option>
+    <% ['allow','challenge','block','fail','totp_fail'].forEach(d => { %>
+      <option value="<%= d %>" <%= query.decision === d ? 'selected' : '' %>><%= d %></option>
+    <% }) %>
+  </select>
+  <button>Filter</button>
+</form>
+<table>
+  <thead><tr><th>When</th><th>Email</th><th>IP</th><th>Country</th><th>Score</th><th>Signals</th><th>Decision</th></tr></thead>
+  <tbody>
+  <% events.forEach(e => { %>
+    <tr>
+      <td><%= new Date(e.createdAt).toLocaleString() %></td>
+      <td><%= e.email %></td><td><%= e.ip %></td><td><%= e.country || '—' %></td>
+      <td><%= e.score %></td><td><%= (e.signals || []).join(', ') %></td>
+      <td><span class="tag <%= e.decision %>"><%= e.decision %></span></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

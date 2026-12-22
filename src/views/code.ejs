@@ -1,0 +1,12 @@
+<%- include('partials/head', { title: 'Code check' }) %>
+<h1>Confirm it's you</h1>
+<% const labels = { newDevice: 'a new device', newCountry: 'a new country', recentFailures: 'recent failed attempts', breachedPassword: 'a password found in a data breach' }; %>
+<% if (reason && reason.length) { %>
+  <p class="notice">We're asking because this sign-in comes from <%= reason.map(r => labels[r] || r).join(' and ') %>.</p>
+<% } %>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form method="post" action="/totp/challenge" class="card">
+  <label>Code from your authenticator <input name="code" inputmode="numeric" pattern="[0-9]{6}" required autocomplete="one-time-code"></label>
+  <button>Verify</button>
+</form>
+<%- include('partials/foot') %>

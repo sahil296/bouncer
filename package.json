@@ -1,0 +1,36 @@
+{
+  "name": "bouncer",
+  "version": "0.1.0",
+  "description": "Login-protection service for Express apps (SIT725 T3 2026 group project)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest",
+    "seed:admin": "node scripts/seed-admin.js",
+    "gen:keys": "node scripts/gen-keys.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-mongo": "^5.1.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "maxmind": "^4.3.22",
+    "mongoose": "^8.8.0",
+    "otplib": "^12.0.1",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.7",
+    "supertest": "^7.0.0"
+  },
+  "jest": { "testEnvironment": "node" }
+}

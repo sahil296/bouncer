@@ -1,0 +1,10 @@
+<%- include('partials/head', { title: 'Register' }) %>
+<h1>Create account</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (warning) { %><p class="notice"><%= warning %></p><% } %>
+<form method="post" action="/register" class="card">
+  <label>Email <input type="email" name="email" required autocomplete="username"></label>
+  <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <button>Register</button>
+</form>
+<%- include('partials/foot') %>

@@ -1,0 +1,10 @@
+<%- include('partials/head', { title: 'Log in' }) %>
+<h1>Log in</h1>
+<% if (msg === 'secured') { %><p class="notice">All your sessions were ended. Log in and set a new password.</p><% } %>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form method="post" action="/login" class="card">
+  <label>Email <input type="email" name="email" required autocomplete="username"></label>
+  <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+  <button>Log in</button>
+</form>
+<%- include('partials/foot') %>

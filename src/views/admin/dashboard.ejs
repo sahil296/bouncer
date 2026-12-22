@@ -1,0 +1,12 @@
+<%- include('../partials/head', { title: 'Live dashboard' }) %>
+<h1>Live dashboard</h1>
+<div class="stats">
+  <div><b id="count-allow">0</b> allowed</div>
+  <div><b id="count-challenge">0</b> challenged</div>
+  <div><b id="count-block">0</b> blocked</div>
+  <div><b id="count-fail">0</b> failed</div>
+</div>
+<ul id="feed" class="feed"></ul>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/dashboard.js"></script>
+<%- include('../partials/foot') %>

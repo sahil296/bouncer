@@ -1,0 +1,21 @@
+<%- include('partials/head', { title: 'Security Centre' }) %>
+<h1>Security Centre</h1>
+<h2>Recent sign-ins</h2>
+<table>
+  <thead><tr><th>When</th><th>Country</th><th>Device</th><th>Decision</th></tr></thead>
+  <tbody>
+  <% events.forEach(e => { %>
+    <tr>
+      <td><%= new Date(e.createdAt).toLocaleString() %></td>
+      <td><%= e.country || '—' %></td>
+      <td class="ua"><%= e.userAgent %></td>
+      <td><span class="tag <%= e.decision %>"><%= e.decision %></span></td>
+    </tr>
+  <% }) %>
+  <% if (!events.length) { %><tr><td colspan="4">No sign-ins yet.</td></tr><% } %>
+  </tbody>
+</table>
+<form method="post" action="/security/not-me" onsubmit="return confirm('End all sessions and require a new password?')">
+  <button class="danger">Not me</button>
+</form>
+<%- include('partials/foot') %>

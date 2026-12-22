@@ -1,0 +1,9 @@
+<%- include('partials/head', { title: 'Set up codes' }) %>
+<h1>Set up your authenticator</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (qr) { %><img src="<%= qr %>" alt="QR code for your authenticator app" class="qr"><% } %>
+<form method="post" action="/totp/setup" class="card">
+  <label>6-digit code <input name="code" inputmode="numeric" pattern="[0-9]{6}" required autocomplete="one-time-code"></label>
+  <button>Confirm</button>
+</form>
+<%- include('partials/foot') %>
