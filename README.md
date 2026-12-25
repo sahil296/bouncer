@@ -25,17 +25,130 @@ SIT725 Applied Software Engineering · T3 2026 group project.
 
 ## 1. Quick start
 
-You need **Node.js 20+** and **MongoDB** (local, or a free MongoDB Atlas cluster).
+Choose either Docker or native development. Both use the same source code and independent local databases.
 
 ```bash
-git clone https://github.com/sahil296/bouncer.git && cd bouncer
-npm install
-cp .env.example .env
-npm run gen:keys          # prints 3 secrets: paste them into .env
-npm run seed:admin        # creates the admin account from ADMIN_EMAIL / ADMIN_PASSWORD in .env
-npm run dev               # http://localhost:3000 (auto-restarts on save)
-npm test                  # runs Jest
+git clone https://github.com/sahil296/bouncer.git
+cd bouncer
 ```
+
+Follow the Git workflow in section 9 and use a branch containing the Docker files if choosing Option A.
+
+### Option A — Docker setup (recommended)
+
+**Prerequisites:** Git, Docker Desktop (running in Linux container mode) with Docker Compose, and internet access for the initial build. No separate Node.js or MongoDB installation is required.
+
+**1. Create the environment file** (only if it does not already exist).
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+macOS/Linux:
+
+```bash
+cp .env.example .env
+```
+
+**2. Build the image.** Node.js 22, npm dependencies and the DB-IP Lite GeoIP database are prepared automatically.
+
+```bash
+docker compose build
+```
+
+**3. Generate security keys.**
+
+```bash
+docker compose run --rm --no-deps app npm run gen:keys
+```
+
+Paste the generated `SESSION_SECRET`, `DEVICE_COOKIE_SECRET` and `TOTP_ENC_KEY` into `.env`. Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD`. Keep `NODE_ENV=development` for local development and `PORT=3000` for the default Docker port mapping. Docker Compose overrides `MONGO_URI` with `mongodb://mongo:27017/bouncer`.
+
+Never commit `.env`. Retain your keys between restarts.
+
+**4. Start and verify the containers.**
+
+```bash
+docker compose up -d
+docker compose ps
+docker compose logs app
+```
+
+Wait for the following startup messages before continuing:
+
+```text
+[db] connected
+[geo] DB-IP Lite loaded
+[bouncer] http://localhost:3000
+```
+
+**5. Initialize the administrator account** (once per local database, or when intentionally resetting it).
+
+```bash
+docker compose exec app npm run seed:admin
+```
+
+**6. Open** http://localhost:3000 and run the tests:
+
+```bash
+docker compose exec app npm test
+```
+
+#### Docker development commands
+
+| Command | Purpose |
+|---|---|
+| `docker compose up -d` | Start application and database |
+| `docker compose down` | Stop and remove containers, retaining data |
+| `docker compose ps` | Check container status |
+| `docker compose logs -f app` | Follow application logs |
+| `docker compose restart` | Restart containers |
+| `docker compose up -d --build` | Rebuild after source code changes |
+| `docker compose exec app npm test` | Run Jest tests |
+| `docker compose exec app npm run seed:admin` | Create or reset administrator |
+
+MongoDB data is retained in the `mongo_data` named volume. **Do not run `docker compose down -v` unless you intend to delete the local database.**
+
+The application is published on `127.0.0.1:3000`; MongoDB is not published to the host. Automatic source reload is not enabled in this Docker setup. Rebuild after editing code. The GeoIP database is cached in the image; it does not download on every startup. To refresh it, run `docker compose build --no-cache app` followed by `docker compose up -d`. The build requires the monthly DB-IP download to be available.
+
+### Option B — Native setup
+
+**Prerequisites:** Git, Node.js 20+ (22 recommended), npm and MongoDB (local or a free MongoDB Atlas cluster).
+
+**1. Install dependencies.**
+
+```bash
+npm install
+```
+
+**2. Create `.env`** using the Windows or macOS/Linux copy command in Option A (only if it does not exist).
+
+**3. Generate security keys.**
+
+```bash
+npm run gen:keys
+```
+
+Paste the three generated secrets into `.env` and configure your local administrator credentials.
+
+**4. Configure MongoDB.** Ensure MongoDB is running and set `MONGO_URI` in `.env`. For a local instance:
+
+```ini
+MONGO_URI=mongodb://127.0.0.1:27017/bouncer
+```
+
+**5. Optional geo file.** Download the free DB-IP Lite country file into `data/` (steps in `data/README.md`). Without it the app still runs, but every country is `null`, so the new-country signal never fires.
+
+**6. Initialize the administrator and start the server.**
+
+```bash
+npm run seed:admin
+npm run dev
+```
+
+Open http://localhost:3000. Run `npm test` in another terminal.
 
 | Script | What it does |
 |---|---|
@@ -45,7 +158,12 @@ npm test                  # runs Jest
 | `npm run gen:keys` | Prints `SESSION_SECRET`, `DEVICE_COOKIE_SECRET`, `TOTP_ENC_KEY` |
 | `npm run seed:admin` | Creates or resets the admin user |
 
-**Optional geo file.** Download the free DB-IP Lite country file into `data/` (steps in `data/README.md`). Without it the app still runs, but every country is `null`, so the new-country signal never fires.
+### Shared development notes
+
+- Choose either setup; do not run both on port 3000 simultaneously.
+- Keep `.env`, downloaded GeoIP files and `node_modules` out of Git.
+- Use the development-only login route below only in your local environment.
+
 
 **Testing before login works.** Until FR2 is merged, get a session with the **dev-only** route:
 
@@ -141,6 +259,9 @@ bouncer/
 ├── tests/                   Jest tests
 ├── scripts/                 gen-keys.js, seed-admin.js
 ├── data/                    DB-IP Lite .mmdb goes here (not committed)
+├── Dockerfile               Docker application image and GeoIP download
+├── docker-compose.yml       Application and MongoDB services
+├── .dockerignore            Docker build exclusions
 ├── .github/                 CI workflow (runs tests on every PR) + PR template
 └── .env.example             Copy to .env. Never commit .env.
 ```
@@ -325,10 +446,23 @@ The session keys `userId`, `role` and `email` are what `requireLogin`, `requireR
 
 ## 8. Testing
 
+### Native testing
+
 ```bash
 npm test                          # all tests
 npx jest tests/riskEngine.test.js # one file
 ```
+
+### Docker testing
+
+```bash
+docker compose exec app npm test
+docker compose exec app npx jest tests/riskEngine.test.js
+```
+
+Both environments run the same Jest suites.
+
+### Test coverage
 
 | Test file | Covers |
 |---|---|
