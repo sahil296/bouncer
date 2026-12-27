@@ -309,9 +309,9 @@ Status key: ✅ done · 🟡 partly done · ⬜ stub (TODO)
 | `RiskEngine.js` | `new RiskEngine(config?)` | Class; uses `config/risk.js` by default. | Sahil | ✅ |
 | | `evaluate(ctx)` → `{ score, signals, decision, ms }` | Runs every signal, adds weights (capped at 100), picks a decision, and times itself (NFR4). If `user.mustResetPassword`, "allow" becomes "challenge" (FR8). | Sahil | ✅ |
 | | `decide(score)` | Score → `'allow' \| 'challenge' \| 'block'`. | Sahil | ✅ |
-| | `newDevice(ctx)` | Should be true if there's no valid device cookie or the device isn't known for this user. | Sahil | ⬜ |
-| | `newCountry(ctx)` | Should be true if `ctx.country` isn't in `user.knownCountries`. | Sahil | ⬜ |
-| | `recentFailures(ctx)` | Should count `fail` events for the user in the last 15 min (≥ 3 → true). | Sahil | ⬜ |
+| | `newDevice(ctx)` | Should be true if there's no valid device cookie or the device isn't known for this user. | Sahil | ✅ |
+| | `newCountry(ctx)` | Should be true if `ctx.country` isn't in `user.knownCountries`. | Sahil | ✅ |
+| | `recentFailures(ctx)` | Should count `fail` events for the user in the last 15 min (≥ 3 → true). | Sahil | ✅ |
 | | `breachedPassword(ctx)` | True if `ctx.passwordBreached === true`. | Sahil | ✅ |
 | `BreachService.js` | `isBreached(password)` → `true \| false \| null` | FR3: k-anonymity check against Pwned Passwords. Only the 5-character SHA-1 prefix leaves the server. `null` means "check skipped" (API down) and registration continues with a warning (NFR5). **Currently always returns `false`.** | Catherine | ⬜ |
 | `TotpService.js` | `generateSecret()` | New base32 TOTP secret. | Sahil | ✅ |
@@ -433,7 +433,6 @@ The session keys `userId`, `role` and `email` are what `requireLogin`, `requireR
 | Ajinkya | `postLogin`: the full pipeline from section 3 | `controllers/authController.js` |
 | Catherine | `isBreached()` with a 1 s timeout and padding | `services/BreachService.js` |
 | Catherine | Breach check + warning in `postRegister` and `register.ejs` | `controllers/authController.js`, `views/register.ejs` |
-| Sahil | Three signals: `newDevice`, `newCountry`, `recentFailures` | `services/RiskEngine.js` |
 | Sahil | TOTP setup, recovery codes, challenge verification | `controllers/totpController.js` |
 | Tarandeep | Active sessions list in the Security Centre | `controllers/securityController.js`, `views/security.ejs` |
 | Tarandeep | `postNotMe` | `controllers/securityController.js` |

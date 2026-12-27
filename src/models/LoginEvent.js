@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const loginEventSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
-  email: { type: String, lowercase: true, index: true },
+  email: { type: String, lowercase: true, trim: true, index: true },
   ip: { type: String, index: true },
   country: { type: String, default: null },
   userAgent: { type: String, default: '' },
