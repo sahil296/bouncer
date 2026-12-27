@@ -1,6 +1,8 @@
 // Owner: Sahil (FR5, NFR4, NFR6)
 // Each signal is its own method that returns true/false. Weights come from config/risk.js.
 const riskConfig = require('../config/risk');
+const Device = require('../models/Device');
+const LoginEvent = require('../models/LoginEvent');
 
 class RiskEngine {
   constructor(config = riskConfig) {
@@ -45,20 +47,29 @@ class RiskEngine {
     return 'allow';
   }
 
-  // ---- signals (TODO Sahil) ----
-  async newDevice(ctx) { // eslint-disable-line no-unused-vars
-    // TODO: true if no valid signed device cookie, or deviceId not in devices for this user
-    return false;
+  // ---- signals ----
+  // True unless the signed cookie's device ID is already linked to THIS user.
+  async newDevice({ user, deviceId }) {
+    if (!deviceId) return true;
+    return !(await Device.exists({ userId: user._id, deviceId }));
   }
 
-  async newCountry(ctx) { // eslint-disable-line no-unused-vars
-    // TODO: true if ctx.country is known and not in ctx.user.knownCountries
-    return false;
+  // An unknown country (localhost, private IP, missing geo file) never adds points.
+  async newCountry({ user, country }) {
+    if (!country) return false;
+    return !(user.knownCountries || []).includes(country);
   }
 
-  async recentFailures(ctx) { // eslint-disable-line no-unused-vars
-    // TODO: count LoginEvent {userId, decision:'fail'} in last config.recentFailures.windowMin minutes
-    return false;
+  // Matches on email, because a failed login may be logged without a userId.
+  async recentFailures({ user }) {
+    const { count, windowMin } = this.config.recentFailures;
+    const since = new Date(Date.now() - windowMin * 60 * 1000);
+    const failures = await LoginEvent.countDocuments({
+      email: user.email,
+      decision: 'fail',
+      createdAt: { $gte: since },
+    });
+    return failures >= count;
   }
 
   async breachedPassword(ctx) {

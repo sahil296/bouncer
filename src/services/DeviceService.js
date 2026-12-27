@@ -11,7 +11,8 @@ function sign(value) {
 }
 
 function unsign(signed) {
-  if (!signed || !signed.includes('.')) return null;
+  // cookie-parser turns "j:{...}" cookies into objects, so accept strings only.
+  if (typeof signed !== 'string' || !signed.includes('.')) return null;
   const value = signed.slice(0, signed.lastIndexOf('.'));
   const expected = sign(value);
   const a = Buffer.from(signed);
